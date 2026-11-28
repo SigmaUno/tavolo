@@ -146,6 +146,8 @@ macOS releases are signed with a Developer ID and notarized by Apple, so they op
 | Fedora | `Tusk-<version>-fedora-x86_64.rpm` | `sudo dnf install ./Tusk-*-fedora-x86_64.rpm` |
 | Arch Linux | `Tusk-<version>-arch-x86_64.pkg.tar.zst` | `sudo pacman -U ./Tusk-*-arch-x86_64.pkg.tar.zst` |
 
+On Arch, you can also build from source with `cd packaging/arch && makepkg -si` (needs network access to fetch the language servers).
+
 The Linux packages include the SQL language servers. For backup and restore, install your distribution's PostgreSQL client tools.
 
 ### Updates
