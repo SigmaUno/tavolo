@@ -967,9 +967,8 @@ impl SettingsWindow {
                     d.grid_stripes,
                 ))
                 .item(switch(
-                    "Show Column Comments",
-                    "Keep each column's comment in its header, below the name. \
-                     Long comments are truncated; hover a header to read it all.",
+                    tr!("settings.column_comments.title"),
+                    tr!("settings.column_comments.description"),
                     |p| p.grid_show_column_comments,
                     |p, v| p.grid_show_column_comments = v,
                     d.grid_show_column_comments,

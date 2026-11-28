@@ -112,6 +112,9 @@ settings:
   stripes:
     title: Alternating Row Colors
     description: Stripe every other row.
+  column_comments:
+    title: Show Column Comments
+    description: Keep each column's comment in its header, below the name. Long comments are truncated; hover a header to read it all.
   null_display:
     title: NULL Display
     description: How NULL values are shown in grids.

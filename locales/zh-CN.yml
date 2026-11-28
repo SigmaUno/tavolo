@@ -110,6 +110,9 @@ settings:
   stripes:
     title: 隔行变色
     description: 每隔一行交替显示底色。
+  column_comments:
+    title: 显示列注释
+    description: 在列标题中、列名下方显示列注释。较长的注释会被截断，将鼠标悬停在列标题上可查看全文。
   null_display:
     title: NULL 显示
     description: 表格中 NULL 值的显示文本。
