@@ -68,8 +68,8 @@ pub const ADDED: u32 = 0x3FB950;
 /// tabs — one step below the UI size) and `settings::table_font()` /
 /// `table_text()` (grid, structure, SQL editor). `text_xs` / `text_sm` are
 /// rem-based, and the kit Root sets rem = the UI font size.
-pub const UI_FONT: &str = "Pravka";
-pub const MONO_FONT: &str = "Pravka";
+pub const UI_FONT: &str = "JetBrains Mono";
+pub const MONO_FONT: &str = "JetBrains Mono";
 
 /// Gomulu Pravka fontlarini text system'e yukler.
 /// TTF'ler `assets/fonts/` altinda repoya gomulu.
@@ -87,6 +87,18 @@ pub fn load_embedded_fonts(cx: &mut App) -> anyhow::Result<()> {
         Cow::Borrowed(include_bytes!("../assets/fonts/Pravka-Semibold.ttf").as_slice());
     cx.text_system()
         .add_fonts(vec![regular, bold, italic, bold_italic, semibold])?;
+    // The default family; Pravka stays loaded for settings that name it.
+    cx.text_system().add_fonts(
+        [
+            &include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf")[..],
+            &include_bytes!("../assets/fonts/JetBrainsMono-Bold.ttf")[..],
+            &include_bytes!("../assets/fonts/JetBrainsMono-Italic.ttf")[..],
+            &include_bytes!("../assets/fonts/JetBrainsMono-BoldItalic.ttf")[..],
+            &include_bytes!("../assets/fonts/JetBrainsMono-SemiBold.ttf")[..],
+        ]
+        .map(Cow::Borrowed)
+        .to_vec(),
+    )?;
     Ok(())
 }
 
@@ -103,7 +115,7 @@ pub fn apply(cx: &mut App) {
     let prefs = crate::settings::get();
     let light = crate::settings::is_light(cx);
     let name = crate::settings::active_theme(cx);
-    // Light mode always has a palette (Tusk Light is the default one).
+    // Light mode always has a palette (Catppuccin Latte is the default one).
     let pal = crate::themes::find(&name)
         .or_else(|| {
             (name == crate::omarchy::NAME)

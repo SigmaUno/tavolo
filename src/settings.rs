@@ -66,12 +66,13 @@ impl Appearance {
             .collect()
     }
 
-    /// Default mode: follow Omarchy's theme when it is there.
+    /// Default mode: follow Omarchy's theme when it is there, else the
+    /// default light theme.
     fn initial() -> Self {
         if crate::omarchy::detected() {
             Appearance::Omarchy
         } else {
-            Appearance::System
+            Appearance::Light
         }
     }
 }
@@ -1009,7 +1010,7 @@ impl SettingsWindow {
     }
 }
 
-/// Installed font families for the pickers (Pravka, the embedded default,
+/// Installed font families for the pickers (JetBrains Mono, the embedded default,
 /// first). Hidden system families (`.SF…`) are skipped.
 fn font_options(cx: &App) -> Vec<SharedString> {
     let mut names: Vec<String> = cx

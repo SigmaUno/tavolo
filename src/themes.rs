@@ -10,8 +10,8 @@ use serde_json::{Value, json};
 
 /// Default dark theme (the user's theme, special-cased in `theme.rs`).
 pub const DEFAULT_DARK: &str = "Tusk Dark";
-/// Default light theme: Tusk's blue accent on neutral white.
-pub const DEFAULT_LIGHT: &str = "Tusk Light";
+/// Default light theme, also the fallback when Omarchy's theme is unreadable.
+pub const DEFAULT_LIGHT: &str = "Catppuccin Latte";
 
 /// A theme palette. Hex RGB values.
 pub struct Pal {
@@ -57,10 +57,14 @@ pub struct Pal {
 /// Theme names for one appearance's picker, default first.
 pub fn names(light: bool) -> Vec<&'static str> {
     let builtin = (!light).then_some(DEFAULT_DARK);
-    builtin
+    let mut names: Vec<_> = builtin
         .into_iter()
         .chain(PALETTES.iter().filter(|p| p.light == light).map(|p| p.name))
-        .collect()
+        .collect();
+    if light && let Some(i) = names.iter().position(|n| *n == DEFAULT_LIGHT) {
+        names[..=i].rotate_right(1);
+    }
+    names
 }
 
 pub fn find(name: &str) -> Option<&'static Pal> {
