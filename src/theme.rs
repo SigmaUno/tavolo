@@ -69,7 +69,6 @@ pub const ADDED: u32 = 0x3FB950;
 /// `table_text()` (grid, structure, SQL editor). `text_xs` / `text_sm` are
 /// rem-based, and the kit Root sets rem = the UI font size.
 pub const UI_FONT: &str = "JetBrains Mono";
-pub const MONO_FONT: &str = "JetBrains Mono";
 
 /// Gomulu Pravka fontlarini text system'e yukler.
 /// TTF'ler `assets/fonts/` altinda repoya gomulu.
@@ -178,9 +177,9 @@ pub fn apply(cx: &mut App) {
                 theme.colors.table_row_border = c(rule).opacity(alpha);
             }
         }
-        theme.font_family = prefs.ui_font_family.clone().into();
+        theme.font_family = crate::settings::ui_font();
         theme.font_size = px(prefs.ui_font_size);
-        theme.mono_font_family = prefs.table_font_family.clone().into();
+        theme.mono_font_family = crate::settings::table_font();
         theme.mono_font_size = px(prefs.table_font_size);
         theme.radius = px(6.);
         theme.radius_lg = px(6.);

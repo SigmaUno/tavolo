@@ -178,9 +178,9 @@ impl Default for Prefs {
             light_theme: themes::DEFAULT_LIGHT.to_string(),
             dark_theme: themes::DEFAULT_DARK.to_string(),
             legacy_theme: None,
-            ui_font_family: crate::theme::UI_FONT.to_string(),
+            ui_font_family: default_font(),
             ui_font_size: 14.,
-            table_font_family: crate::theme::MONO_FONT.to_string(),
+            table_font_family: default_font(),
             table_font_size: 13.,
             reopen_last: true,
             query_timeout_secs: 0,
@@ -308,13 +308,40 @@ mod tests {
 static PREFS: LazyLock<RwLock<std::sync::Arc<Prefs>>> =
     LazyLock::new(|| RwLock::new(std::sync::Arc::new(load())));
 /// The two font families as ready `SharedString`s (UI, table).
-static FONTS: LazyLock<RwLock<(SharedString, SharedString)>> = LazyLock::new(|| {
-    let p = get();
-    RwLock::new((
-        p.ui_font_family.clone().into(),
-        p.table_font_family.clone().into(),
-    ))
-});
+static FONTS: LazyLock<RwLock<(SharedString, SharedString)>> =
+    LazyLock::new(|| RwLock::new(resolved_fonts(&get())));
+
+/// Follow Omarchy's font when it is there, else the embedded default.
+fn default_font() -> String {
+    if crate::omarchy::detected() {
+        crate::omarchy::FONT.to_string()
+    } else {
+        crate::theme::UI_FONT.to_string()
+    }
+}
+
+/// The families to draw with: a family set to [`crate::omarchy::FONT`]
+/// becomes Omarchy's current monospace font.
+fn resolved_fonts(p: &Prefs) -> (SharedString, SharedString) {
+    let resolve = |family: &str| -> SharedString {
+        if family == crate::omarchy::FONT {
+            crate::omarchy::font()
+                .unwrap_or_else(|| crate::theme::UI_FONT.into())
+                .into()
+        } else {
+            family.to_string().into()
+        }
+    };
+    (resolve(&p.ui_font_family), resolve(&p.table_font_family))
+}
+
+/// Re-read Omarchy's font for settings that follow it.
+pub fn refresh_fonts() {
+    let fonts = resolved_fonts(&get());
+    if let Ok(mut f) = FONTS.write() {
+        *f = fonts;
+    }
+}
 
 /// Read one field without cloning the struct.
 fn with<R>(f: impl FnOnce(&Prefs) -> R) -> R {
@@ -409,10 +436,7 @@ pub fn update(cx: &mut App, f: impl FnOnce(&mut Prefs)) {
     }
     save(&p);
     if let Ok(mut fonts) = FONTS.write() {
-        *fonts = (
-            p.ui_font_family.clone().into(),
-            p.table_font_family.clone().into(),
-        );
+        *fonts = resolved_fonts(&p);
     }
     if let Ok(mut w) = PREFS.write() {
         *w = std::sync::Arc::new(p);

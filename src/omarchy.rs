@@ -11,7 +11,8 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::process::Command;
+use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
 use gpui_kit::{App, AsyncApp};
@@ -20,6 +21,9 @@ use crate::themes::Pal;
 
 /// Theme name shown for the Omarchy palette.
 pub const NAME: &str = "Omarchy";
+
+/// Font setting that means "Omarchy's monospace font".
+pub const FONT: &str = "Omarchy";
 
 /// Candidate theme directories, newest layout first.
 fn theme_dirs() -> Vec<PathBuf> {
@@ -66,25 +70,67 @@ pub fn palette() -> Option<&'static Pal> {
     Some(pal)
 }
 
-/// Poll the theme file and re-theme when it changes while the appearance
-/// is "Omarchy". Only started when Omarchy is present at launch.
+/// The family `omarchy-font-set` prepends for `monospace` in
+/// `~/.config/fontconfig/fonts.conf`.
+fn conf_family(xml: &str) -> Option<String> {
+    let family = xml
+        .split("<edit")
+        .nth(1)?
+        .split("<string>")
+        .nth(1)?
+        .split("</string>")
+        .next()?
+        .trim();
+    (!family.is_empty()).then(|| family.to_string())
+}
+
+/// Omarchy's monospace font: the one `omarchy-font-set` wrote, else what
+/// fontconfig resolves `monospace` to (asked once). `None` without Omarchy.
+pub fn font() -> Option<String> {
+    static DEFAULT: OnceLock<Option<String>> = OnceLock::new();
+    if !detected() {
+        return None;
+    }
+    let conf = dirs::config_dir()
+        .and_then(|d| std::fs::read_to_string(d.join("fontconfig/fonts.conf")).ok());
+    conf.as_deref().and_then(conf_family).or_else(|| {
+        DEFAULT
+            .get_or_init(|| {
+                let out = Command::new("fc-match")
+                    .args(["monospace", "-f", "%{family}\n"])
+                    .output()
+                    .ok()?;
+                let text = String::from_utf8(out.stdout).ok()?;
+                let first = text.lines().next()?.split(',').next()?.trim();
+                (!first.is_empty()).then(|| first.to_string())
+            })
+            .clone()
+    })
+}
+
+/// Poll the theme and font files; re-theme when the theme changes while the
+/// appearance is "Omarchy", and re-apply fonts when the font changes. Only
+/// started when Omarchy is present at launch.
 pub fn watch(cx: &mut App) {
     if !detected() {
         return;
     }
     cx.spawn(async move |cx: &mut AsyncApp| {
-        let mut seen = read_current();
+        let mut seen = (read_current(), font());
         loop {
             cx.background_executor().timer(Duration::from_secs(1)).await;
-            let now = read_current();
-            if now == seen {
-                continue;
-            }
+            let now = (read_current(), font());
+            let theme_changed = now.0 != seen.0
+                && crate::settings::get().appearance == crate::settings::Appearance::Omarchy;
+            let font_changed = now.1 != seen.1;
             seen = now;
-            if crate::settings::get().appearance != crate::settings::Appearance::Omarchy {
+            if !theme_changed && !font_changed {
                 continue;
             }
             cx.update(|cx| {
+                if font_changed {
+                    crate::settings::refresh_fonts();
+                }
                 crate::theme::apply(cx);
                 cx.refresh_windows();
             });
@@ -274,6 +320,22 @@ color4 = "#0000ff"
         assert_eq!(p.red, 0xFF0000);
         // No accent: blue.
         assert_eq!(p.accent, 0x0000FF);
+    }
+
+    #[test]
+    fn font_comes_from_the_fontconfig_override() {
+        let xml = r#"<fontconfig>
+  <match target="pattern">
+    <test name="family" qual="any">
+      <string>monospace</string>
+    </test>
+    <edit name="family" mode="prepend_first" binding="strong">
+      <string>CaskaydiaMono Nerd Font</string>
+    </edit>
+  </match>
+</fontconfig>"#;
+        assert_eq!(conf_family(xml).as_deref(), Some("CaskaydiaMono Nerd Font"));
+        assert_eq!(conf_family("<fontconfig/>"), None);
     }
 
     #[test]
