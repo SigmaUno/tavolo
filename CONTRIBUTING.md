@@ -4,8 +4,8 @@ Thanks for helping! Bug reports, ideas and pull requests are all welcome.
 
 ## Questions and ideas
 
-- **A question, or an idea you want to talk through:** start a [discussion](https://github.com/alpcanaydin/tusk/discussions).
-- **A bug:** open an [issue](https://github.com/alpcanaydin/tusk/issues/new/choose) with your OS version, the Tusk version and the database engine.
+- **A question, or an idea you want to talk through:** start a [discussion](https://github.com/SigmaUno/tusk/discussions).
+- **A bug:** open an [issue](https://github.com/SigmaUno/tusk/issues/new/choose) with your OS version, the Tusk version and the database engine.
 - **A security problem:** don't open an issue. See [SECURITY.md](SECURITY.md).
 
 ## Development setup
@@ -20,7 +20,7 @@ Docker provides the sample database. `rust-toolchain.toml` pins the Rust
 version, and rustup installs it on the first build.
 
 ```sh
-git clone https://github.com/alpcanaydin/tusk.git && cd tusk
+git clone https://github.com/SigmaUno/tusk.git && cd tusk
 docker compose up -d      # PostgreSQL 17 with sample data on localhost:55432
 cargo run                 # the app
 cargo test                # unit and integration tests (the ones that need Docker skip without it)

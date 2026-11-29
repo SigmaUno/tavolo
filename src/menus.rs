@@ -7,7 +7,7 @@ use gpui_kit::*;
 use crate::actions::*;
 use crate::tr;
 
-const REPO: &str = "https://github.com/alpcanaydin/tusk";
+const REPO: &str = "https://github.com/SigmaUno/tusk";
 
 /// Window-menu commands act on the key window (a main or a secondary one).
 /// On macOS they go through AppKit's own responder actions, the path the

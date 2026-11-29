@@ -17,7 +17,7 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Release tags are `v<version>` (scripts/tag-release.sh, appcast.sh).
 pub fn release_notes_url(version: &str) -> String {
-    format!("https://github.com/alpcanaydin/tusk/releases/tag/v{version}")
+    format!("https://github.com/SigmaUno/tusk/releases/tag/v{version}")
 }
 
 /// Open this version's release notes (menu / palette).
@@ -143,7 +143,7 @@ mod tests {
     fn release_notes_link_uses_the_tag() {
         assert_eq!(
             release_notes_url("0.1.1"),
-            "https://github.com/alpcanaydin/tusk/releases/tag/v0.1.1"
+            "https://github.com/SigmaUno/tusk/releases/tag/v0.1.1"
         );
     }
 }

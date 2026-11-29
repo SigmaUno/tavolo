@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please **don't** open a public issue. Report it privately instead: [open a security advisory](https://github.com/alpcanaydin/tusk/security/advisories/new). Only the maintainers see it.
+Please **don't** open a public issue. Report it privately instead: [open a security advisory](https://github.com/SigmaUno/tusk/security/advisories/new). Only the maintainers see it.
 
 Include what you found, how to reproduce it, and the Tusk version. We'll reply within a few days, and we'll credit you in the release notes unless you'd rather we didn't.
 

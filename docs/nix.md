@@ -13,13 +13,13 @@ experimental-features = nix-command flakes
 Try Tusk without installing it:
 
 ```sh
-nix run github:alpcanaydin/tusk
+nix run github:SigmaUno/tusk
 ```
 
 Install it in your user profile, including the desktop launcher and icons:
 
 ```sh
-nix profile add github:alpcanaydin/tusk#tusk
+nix profile add github:SigmaUno/tusk#tusk
 tusk
 ```
 
@@ -42,7 +42,7 @@ as other Linux installations.
 Add Tusk to your configuration's flake inputs:
 
 ```nix
-inputs.tusk.url = "github:alpcanaydin/tusk";
+inputs.tusk.url = "github:SigmaUno/tusk";
 inputs.tusk.inputs.nixpkgs.follows = "nixpkgs";
 ```
 
@@ -86,7 +86,7 @@ On other Linux distributions, Nix applications may need
 drivers:
 
 ```sh
-nix run --impure github:nix-community/nixGL -- nix run github:alpcanaydin/tusk
+nix run --impure github:nix-community/nixGL -- nix run github:SigmaUno/tusk
 ```
 
 ## Working on the Nix package
@@ -109,7 +109,7 @@ in `nix/package.nix`. Get the new hash with:
 
 ```sh
 nix store prefetch-file --json --hash-type sha256 \
-  "https://github.com/alpcanaydin/tusk/releases/download/v<VERSION>/Tusk-<VERSION>-ubuntu-amd64.deb"
+  "https://github.com/SigmaUno/tusk/releases/download/v<VERSION>/Tusk-<VERSION>-ubuntu-amd64.deb"
 ```
 
 Run `nix flake check` after updating. Keep `flake.lock` committed; update its

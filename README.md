@@ -17,6 +17,8 @@ on [GPUI](https://github.com/zed-industries/zed), the GPU-accelerated UI framewo
 
 <img src="docs/screenshots/ai-panel.png" alt="Tusk: SQL editor with results and the AI panel" width="100%">
 
+> **This is a fork** of [alpcanaydin/tusk](https://github.com/alpcanaydin/tusk), maintained by [SigmaUno](https://github.com/SigmaUno). It tracks upstream and carries pull requests that haven't landed there yet. The Linux and Windows downloads on this repo's [Releases page](https://github.com/SigmaUno/tusk/releases) are built from this fork. macOS builds, the Homebrew tap and macOS auto-update still come from upstream.
+
 </div>
 
 ## Why Tusk
@@ -126,7 +128,7 @@ On Windows and Linux, use <kbd>Ctrl</kbd> wherever the table shows <kbd>⌘</kbd
 
 ### Download
 
-Get the latest release from the [Releases page](https://github.com/alpcanaydin/tusk/releases/latest).
+Get the latest release from the [Releases page](https://github.com/SigmaUno/tusk/releases/latest).
 
 **macOS:** download `Tusk-<version>-arm64.dmg`, open it and drag **Tusk** into **Applications**. Or install it with Homebrew:
 
@@ -153,8 +155,8 @@ The Linux packages include the SQL language servers. For backup and restore, ins
 **Nix / NixOS (x86_64 Linux):** run directly or install with the repository's flake:
 
 ```sh
-nix run github:alpcanaydin/tusk
-nix profile add github:alpcanaydin/tusk#tusk
+nix run github:SigmaUno/tusk
+nix profile add github:SigmaUno/tusk#tusk
 ```
 
 The Nix package includes the SQL language servers, PostgreSQL client tools,
@@ -165,7 +167,7 @@ Home Manager configuration, desktop requirements and package maintenance.
 
 On macOS, Tusk updates itself. It checks for a new version once a day and downloads it in the background. When the update is ready, a **Restart to Update** button appears in the top bar. If you don't click it, the update installs the next time you quit Tusk. You can also check right away with **Tusk ▸ Check for Updates…**. Updates are signed, and Tusk verifies each one before installing it. If you installed with Homebrew, `brew upgrade tusk` works too.
 
-On Windows and Linux there's no automatic update yet: download the new zip or package from the [Releases page](https://github.com/alpcanaydin/tusk/releases).
+On Windows and Linux there's no automatic update yet: download the new zip or package from the [Releases page](https://github.com/SigmaUno/tusk/releases).
 
 For a Nix profile installation, use `nix profile upgrade tusk`; declarative
 NixOS and Home Manager installations update through their configuration's
@@ -178,7 +180,7 @@ flake lock.
 **macOS:** you need the Xcode Command Line Tools. Building `Tusk.app` with its icon needs Xcode 26 or later.
 
 ```sh
-git clone https://github.com/alpcanaydin/tusk.git && cd tusk
+git clone https://github.com/SigmaUno/tusk.git && cd tusk
 cargo run --release
 ```
 
@@ -196,7 +198,7 @@ workload (the MSVC tools for your architecture, x64 or ARM64, and a Windows SDK)
 CMake and Git, and Rust with [rustup](https://rustup.rs). Then:
 
 ```sh
-git clone https://github.com/alpcanaydin/tusk.git && cd tusk
+git clone https://github.com/SigmaUno/tusk.git && cd tusk
 cargo build --release          # → target\release\tusk.exe
 ```
 
@@ -214,7 +216,7 @@ distributions:
 
 ```sh
 sudo pacman -S --needed base-devel clang cmake go git curl pkgconf wayland libxkbcommon-x11 fontconfig vulkan-icd-loader dbus gnome-keyring postgresql-libs
-git clone https://github.com/alpcanaydin/tusk.git && cd tusk
+git clone https://github.com/SigmaUno/tusk.git && cd tusk
 cargo run --release
 ```
 

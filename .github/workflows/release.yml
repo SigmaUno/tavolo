@@ -132,7 +132,9 @@ jobs:
   build:
     name: Build and publish
     needs: check
-    if: needs.check.outputs.published != 'true' && github.ref_type == 'tag'
+    # Needs the signing secrets: set the repository variable MACOS_RELEASE=true
+    # once the "release" environment has them (scripts/setup-release.sh).
+    if: needs.check.outputs.published != 'true' && github.ref_type == 'tag' && vars.MACOS_RELEASE == 'true'
     runs-on: macos-15
     timeout-minutes: 90
     # The signing secrets live in this environment only.
@@ -269,17 +271,24 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-  # Linux and Windows packages join the release once it exists; a failing
-  # platform never holds back the macOS release (the appcast updates users).
+  # Linux and Windows packages join the release once it exists (created here
+  # when the macOS job is off); a failing platform never holds back the macOS
+  # release (the appcast updates users).
   attach:
     name: Attach Linux and Windows packages
-    needs: [build, linux, fedora, arch, windows]
-    if: always() && needs.build.result == 'success'
+    needs: [check, build, linux, fedora, arch, windows]
+    if: >-
+      always() && github.ref_type == 'tag' && needs.check.outputs.published != 'true'
+      && needs.build.result != 'failure' && needs.build.result != 'cancelled'
+      && needs.linux.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: packages
@@ -291,6 +300,14 @@ jobs:
           if [ ${#files[@]} -eq 0 ]; then
             echo "::warning::no Linux or Windows packages to attach"
             exit 0
+          fi
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            notes="docs/release-notes/${GITHUB_REF_NAME#v}.md"
+            if [ -f "$notes" ]; then
+              gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Tusk ${GITHUB_REF_NAME#v}" --notes-file "$notes" --verify-tag
+            else
+              gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Tusk ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag
+            fi
           fi
           gh release upload "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
         env:
