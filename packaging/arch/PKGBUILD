@@ -1,6 +1,6 @@
 # Maintainer: Tusk contributors
 pkgname=tusk
-pkgver=0.2.1
+pkgver=0.2.2
 pkgrel=1
 pkgdesc='GPU-rendered database client for Wayland and Xwayland'
 arch=('x86_64')
@@ -12,7 +12,7 @@ optdepends=('gnome-keyring: save credentials with Secret Service'
             'postgresql: backup and restore')
 options=('!lto')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('53b0e753a332de5bc20bbacf041ad8a24d6eaeffb6de773ddc264532cc355b64')
+sha256sums=('efa3eb39d3858e95b53286adfc604289740d5c82cfef83a690094152d7e93773')
 
 prepare() {
     cd "$pkgname-$pkgver"

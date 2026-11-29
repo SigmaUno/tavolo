@@ -27,11 +27,11 @@ in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "tusk";
   # Pin a published release: Cargo.toml may already name an unreleased version.
-  version = "0.2.1";
+  version = "0.2.2";
 
   src = fetchurl {
-    url = "https://github.com/alpcanaydin/tusk/releases/download/v${finalAttrs.version}/Tusk-${finalAttrs.version}-ubuntu-amd64.deb";
-    hash = "sha256-y2zaoqNl7Vpg48ykZGFEqsFyrfgkLSpn2QqGdy/5whc=";
+    url = "https://github.com/SigmaUno/tusk/releases/download/v${finalAttrs.version}/Tusk-${finalAttrs.version}-ubuntu-amd64.deb";
+    hash = "sha256-9rIqiiJRDoeGNChVWs9Wedhq/bBiCbXxDnlp0X4S2F4=";
   };
 
   nativeBuildInputs = [
@@ -76,7 +76,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   meta = {
     description = "Native GPU-rendered database client with bundled SQL language servers";
-    homepage = "https://github.com/alpcanaydin/tusk";
+    homepage = "https://github.com/SigmaUno/tusk";
     license = lib.licenses.mit;
     platforms = [ "x86_64-linux" ];
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
