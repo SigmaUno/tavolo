@@ -61,7 +61,13 @@ impl TavoloApp {
         });
 
         let item = |label: String,
-                    f: fn(&mut TavoloApp, TableKind, String, &mut Window, &mut Context<TavoloApp>)| {
+                    f: fn(
+            &mut TavoloApp,
+            TableKind,
+            String,
+            &mut Window,
+            &mut Context<TavoloApp>,
+        )| {
             let (k, n) = (kind.clone(), name.clone());
             PopupMenuItem::new(label).on_click(move |_, window, cx| {
                 let (k, n) = (k.clone(), n.clone());

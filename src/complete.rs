@@ -854,8 +854,12 @@ mod tests {
         )));
         assert!(cols.contains(&"email".to_string()), "{cols:?}");
         // MongoDB: collections after `db.`, fields inside the filter.
-        let c =
-            crate::drivers::live::conn(crate::engine::Engine::MongoDb, 37017, "", "tavolo_complete");
+        let c = crate::drivers::live::conn(
+            crate::engine::Engine::MongoDb,
+            37017,
+            "",
+            "tavolo_complete",
+        );
         let db = rt
             .block_on(crate::drivers::connect(
                 &c,

@@ -210,7 +210,11 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("secondary-ğ", PrevTab, Some("TavoloApp")),
         KeyBinding::new("ctrl-cmd-ğ", ShowData, Some("TavoloApp")),
         KeyBinding::new("ctrl-cmd-ü", ShowStructure, Some("TavoloApp")),
-        KeyBinding::new("secondary-shift-backspace", DiscardChanges, Some("TavoloApp")),
+        KeyBinding::new(
+            "secondary-shift-backspace",
+            DiscardChanges,
+            Some("TavoloApp"),
+        ),
         KeyBinding::new("secondary-alt-p", PreviewChanges, Some("TavoloApp")),
         // ⌘↵ runs the statement under the cursor (or the
         // selection), ⇧⌘↵ runs the whole editor.

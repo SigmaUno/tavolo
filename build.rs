@@ -6,7 +6,8 @@ fn main() {
     // taskbar, Explorer and window title bar use it).
     #[cfg(windows)]
     {
-        let ico = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/windows/tavolo.ico");
+        let ico =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/windows/tavolo.ico");
         println!("cargo:rerun-if-changed={}", ico.display());
         let mut res = winresource::WindowsResource::new();
         res.set_icon(ico.to_str().expect("icon path"));

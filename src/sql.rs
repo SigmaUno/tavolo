@@ -816,7 +816,10 @@ mod live_edit_tests {
         setup: Vec<&'static str>,
     ) -> Case {
         let (select, check) = match engine {
-            E::MongoDb => ("db.tavolo_edit.find({_id: 1})", "db.tavolo_edit.find({_id: 1})"),
+            E::MongoDb => (
+                "db.tavolo_edit.find({_id: 1})",
+                "db.tavolo_edit.find({_id: 1})",
+            ),
             E::DynamoDb => (
                 r#"SELECT * FROM "tavolo_edit" WHERE id = 1"#,
                 r#"SELECT * FROM "tavolo_edit" WHERE id = 1"#,

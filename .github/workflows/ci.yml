@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  # A pull request that changes only docs or the promo video skips the Rust job.
+  # A pull request that changes only docs skips the Rust job.
   changes:
     name: Changes
     # A draft runs no job.
@@ -38,7 +38,6 @@ jobs:
             code:
               - '**'
               - '!docs/**'
-              - '!promo/**'
               - '!**/*.md'
 
   static:
@@ -70,7 +69,7 @@ jobs:
 
       - name: Shell scripts
         if: ${{ !cancelled() }}
-        run: mise exec -- shellcheck --severity=warning scripts/*.sh promo/*.sh
+        run: mise exec -- shellcheck --severity=warning scripts/*.sh
 
       - name: Secrets in the pull request
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
