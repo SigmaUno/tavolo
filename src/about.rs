@@ -1,5 +1,5 @@
-//! "About Tusk": a small window with the logo and version. A GPUI window
-//! (not the native About panel) so Esc and ⌘W close it like Tusk's other
+//! "About Tavolo": a small window with the logo and version. A GPUI window
+//! (not the native About panel) so Esc and ⌘W close it like Tavolo's other
 //! secondary windows — GPUI's menu shortcuts never reach a native panel.
 
 use gpui_kit::component::{ActiveTheme as _, Root, TitleBar};
@@ -80,7 +80,7 @@ impl Render for AboutWindow {
                         div()
                             .text_size(px(18.))
                             .font_weight(FontWeight::SEMIBOLD)
-                            .child("Tusk"),
+                            .child("Tavolo"),
                     )
                     .child(
                         div()

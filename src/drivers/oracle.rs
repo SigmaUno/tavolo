@@ -723,14 +723,14 @@ mod tests {
         if !live::reachable(31521) {
             return;
         }
-        let c = live::conn(Engine::Oracle, 31521, "tusk", "FREEPDB1");
+        let c = live::conn(Engine::Oracle, 31521, "tavolo", "FREEPDB1");
         let rt = crate::db::runtime();
         let db = rt
             .block_on(crate::drivers::connect(
                 &c,
                 c.host.clone(),
                 c.port,
-                "tusk".into(),
+                "tavolo".into(),
             ))
             .unwrap();
         let d = db.driver();
@@ -742,7 +742,7 @@ mod tests {
                 .into(),
         ))
         .unwrap();
-        live::exercise(c, "tusk", "PEOPLE", "EMAIL");
+        live::exercise(c, "tavolo", "PEOPLE", "EMAIL");
         let rows = rt
             .block_on(d.query_rows("SELECT * FROM people ORDER BY id".into(), 5))
             .unwrap();

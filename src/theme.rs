@@ -1,4 +1,4 @@
-//! Tusk theme: config birebir.
+//! Tavolo theme: config birebir.
 //!
 //! Kaynak: `~/.config/zed/settings.json` + `~/.config/zed/themes/_default.json`
 //! içindeki "Le Blackque orange" (dark, system modunda aktif tema).
@@ -104,8 +104,8 @@ pub fn load_embedded_fonts(cx: &mut App) -> anyhow::Result<()> {
 /// Applies the theme + fonts from the user's settings (`settings.rs`).
 /// Called at startup and whenever a setting changes.
 ///
-/// "Tusk Dark" is the kit default dark theme plus the Le Blackque overrides
-/// ([`apply_tusk_dark`]); every other theme is a kit `ThemeConfig` built from
+/// "Tavolo Dark" is the kit default dark theme plus the Le Blackque overrides
+/// ([`apply_tavolo_dark`]); every other theme is a kit `ThemeConfig` built from
 /// a palette in `themes.rs`, so the kit derives the remaining shades.
 pub fn apply(cx: &mut App) {
     use gpui_kit::component::theme::{ThemeConfig, ThemeRegistry};
@@ -155,8 +155,8 @@ pub fn apply(cx: &mut App) {
     {
         let theme = Theme::global_mut(cx);
         match pal {
-            None => apply_tusk_dark(theme),
-            // Colors Tusk Dark sets by hand would otherwise survive a
+            None => apply_tavolo_dark(theme),
+            // Colors Tavolo Dark sets by hand would otherwise survive a
             // switch to another theme: take them from this palette.
             Some(p) => {
                 let c = |v: u32| -> Hsla { rgb(v).into() };
@@ -231,7 +231,7 @@ pub fn apply(cx: &mut App) {
 
 /// The default theme: the user's "Le Blackque orange", on top of the kit
 /// default dark colors.
-fn apply_tusk_dark(theme: &mut Theme) {
+fn apply_tavolo_dark(theme: &mut Theme) {
     {
         // Syntax + editor colors straight from the user's theme file
         // (`~/.config/zed/themes/_default.json` → "Le Blackque orange" with the

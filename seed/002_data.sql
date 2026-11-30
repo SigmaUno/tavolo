@@ -1,4 +1,4 @@
--- Tusk dev seed: data (002)
+-- Tavolo dev seed: data (002)
 -- generate_series ile hizli uretim; events ~500k satir.
 
 -- ---- customers (5.000) ----

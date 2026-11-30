@@ -1,6 +1,6 @@
 //! User preferences + the Settings window (⌘,).
 //!
-//! Prefs live in `~/Library/Application Support/tusk/settings.json` and in a
+//! Prefs live in `~/Library/Application Support/tavolo/settings.json` and in a
 //! process-wide `RwLock`, so render code reads fonts with plain functions
 //! ([`ui_font`], [`table_font`], …) without threading `cx` through.
 //! Every change is saved immediately and applied live to all windows.
@@ -1083,7 +1083,7 @@ impl Render for SettingsWindow {
                 div()
                     .flex_1()
                     .min_h_0()
-                    .child(Settings::new("tusk-settings").small().pages(self.pages())),
+                    .child(Settings::new("tavolo-settings").small().pages(self.pages())),
             )
     }
 }

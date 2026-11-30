@@ -25,13 +25,13 @@ let
   ];
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
-  pname = "tusk";
+  pname = "tavolo";
   # Pin a published release: Cargo.toml may already name an unreleased version.
-  version = "0.2.2";
+  version = "0.3.0";
 
   src = fetchurl {
-    url = "https://github.com/SigmaUno/tusk/releases/download/v${finalAttrs.version}/Tusk-${finalAttrs.version}-ubuntu-amd64.deb";
-    hash = "sha256-9rIqiiJRDoeGNChVWs9Wedhq/bBiCbXxDnlp0X4S2F4=";
+    url = "https://github.com/SigmaUno/tavolo/releases/download/v${finalAttrs.version}/Tavolo-${finalAttrs.version}-ubuntu-amd64.deb";
+    hash = lib.fakeHash;
   };
 
   nativeBuildInputs = [
@@ -57,29 +57,29 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     mkdir -p "$out"
     cp -a source/usr/. "$out/"
 
-    # Keep the bundled, patched language servers private to Tusk.
-    mkdir -p "$out/libexec/tusk"
-    mv "$out/bin/postgres-language-server" "$out/bin/sqls" "$out/libexec/tusk/"
-    substituteInPlace "$out/share/applications/tusk.desktop" \
-      --replace-fail "Exec=tusk" "Exec=$out/bin/tusk"
+    # Keep the bundled, patched language servers private to Tavolo.
+    mkdir -p "$out/libexec/tavolo"
+    mv "$out/bin/postgres-language-server" "$out/bin/sqls" "$out/libexec/tavolo/"
+    substituteInPlace "$out/share/applications/tavolo.desktop" \
+      --replace-fail "Exec=tavolo" "Exec=$out/bin/tavolo"
     runHook postInstall
   '';
 
   postFixup = ''
-    wrapProgram "$out/bin/tusk" \
+    wrapProgram "$out/bin/tavolo" \
       --prefix LD_LIBRARY_PATH : "/run/opengl-driver/lib:${lib.makeLibraryPath runtimeLibraries}" \
       --prefix PATH : "${lib.makeBinPath [ postgresql_18 ]}" \
-      --set-default TUSK_PG_BIN "${lib.getBin postgresql_18}/bin" \
-      --set-default TUSK_PGLS "$out/libexec/tusk/postgres-language-server" \
-      --set-default TUSK_SQLS "$out/libexec/tusk/sqls"
+      --set-default TAVOLO_PG_BIN "${lib.getBin postgresql_18}/bin" \
+      --set-default TAVOLO_PGLS "$out/libexec/tavolo/postgres-language-server" \
+      --set-default TAVOLO_SQLS "$out/libexec/tavolo/sqls"
   '';
 
   meta = {
     description = "Native GPU-rendered database client with bundled SQL language servers";
-    homepage = "https://github.com/SigmaUno/tusk";
+    homepage = "https://github.com/SigmaUno/tavolo";
     license = lib.licenses.mit;
     platforms = [ "x86_64-linux" ];
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
-    mainProgram = "tusk";
+    mainProgram = "tavolo";
   };
 })

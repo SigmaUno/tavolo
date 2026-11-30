@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Tusk
+Name=Tavolo
 Comment=Database client
-Exec=tusk
-Icon=tusk
-StartupWMClass=tusk
+Exec=tavolo
+Icon=tavolo
+StartupWMClass=tavolo
 Categories=Development;Database;
 Terminal=false

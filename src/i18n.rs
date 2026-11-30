@@ -74,7 +74,7 @@ pub fn set_language(cx: &mut App, value: &str) {
 fn sync_placeholders(cx: &mut App) {
     let (Some(main), Some(app)) = (
         crate::main_window(cx),
-        cx.try_global::<crate::app::TuskHandle>()
+        cx.try_global::<crate::app::TavoloHandle>()
             .map(|h| h.0.clone()),
     ) else {
         return;

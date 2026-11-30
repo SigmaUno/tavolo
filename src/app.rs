@@ -61,12 +61,12 @@ mod users_view;
 /// Global handle so `&mut App`-only callbacks (palette confirm/cancel,
 /// menu items) can reach the app view. Set once in `main`.
 #[derive(Clone)]
-pub struct TuskHandle(pub Entity<TuskApp>);
-impl Global for TuskHandle {}
+pub struct TavoloHandle(pub Entity<TavoloApp>);
+impl Global for TavoloHandle {}
 
 #[allow(dead_code)] // palette confirm/cancel callbacks use this via cx.global
-pub fn tusk_handle(cx: &App) -> Entity<TuskApp> {
-    cx.global::<TuskHandle>().0.clone()
+pub fn tavolo_handle(cx: &App) -> Entity<TavoloApp> {
+    cx.global::<TavoloHandle>().0.clone()
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -260,7 +260,7 @@ impl StatusLine {
     }
 }
 
-pub struct TuskApp {
+pub struct TavoloApp {
     screen: AppScreen,
     /// Transient status bar message; None renders empty (the old `clear()`).
     status_line: Option<StatusLine>,
@@ -392,7 +392,7 @@ pub struct TuskApp {
     nav_fwd: Vec<usize>,
 }
 
-impl TuskApp {
+impl TavoloApp {
     pub fn new(
         form: ConnectionForm,
         filter: Entity<InputState>,
@@ -540,7 +540,7 @@ impl TuskApp {
                     PopupMenuItem::new(name.clone())
                         .checked(*name == current_db)
                         .on_click(move |_, window, cx| {
-                            let view = cx.global::<TuskHandle>().0.clone();
+                            let view = cx.global::<TavoloHandle>().0.clone();
                             view.update(cx, |this, cx| {
                                 this.switch_database(go.clone(), window, cx)
                             });
@@ -564,7 +564,7 @@ impl TuskApp {
                     PopupMenuItem::new(name.clone())
                         .checked(*name == current_schema)
                         .on_click(move |_, _, cx| {
-                            let view = cx.global::<TuskHandle>().0.clone();
+                            let view = cx.global::<TavoloHandle>().0.clone();
                             view.update(cx, |this, cx| this.switch_schema(go.clone(), cx));
                         }),
                 );
@@ -624,7 +624,7 @@ impl TuskApp {
             .open(is_open)
             .on_open_change(move |open, window, cx| {
                 let open = *open;
-                let view = cx.global::<TuskHandle>().0.clone();
+                let view = cx.global::<TavoloHandle>().0.clone();
                 view.update(cx, |app, cx| {
                     if open {
                         app.open_conn_picker(window, cx);
@@ -917,7 +917,7 @@ impl TuskApp {
         cx.notify();
         cx.spawn(async move |weak, cx: &mut AsyncApp| {
             let result = db::test_connect(conn, password, None).await;
-            let _ = weak.update(cx, |this: &mut TuskApp, cx| {
+            let _ = weak.update(cx, |this: &mut TavoloApp, cx| {
                 this.form.busy = false;
                 this.form.notice = Some(match result {
                     Ok(v) => (true, tr!("conn.test_ok", version = short_version(&v))),
@@ -988,7 +988,7 @@ impl TuskApp {
         cx.notify();
         cx.spawn(async move |weak, cx: &mut AsyncApp| {
             let result = db::connect(conn.clone(), password.clone(), None).await;
-            let _ = weak.update(cx, |this: &mut TuskApp, cx| {
+            let _ = weak.update(cx, |this: &mut TavoloApp, cx| {
                 this.form.busy = false;
                 match result {
                     Ok(c) => this.connected_with(c, &conn, &password, cx),
@@ -1030,7 +1030,7 @@ impl TuskApp {
         cx.notify();
         cx.spawn(async move |weak, cx: &mut AsyncApp| {
             let schemas = db::fetch_schemas(&pool).await;
-            let _ = weak.update(cx, |this: &mut TuskApp, cx| match schemas {
+            let _ = weak.update(cx, |this: &mut TavoloApp, cx| match schemas {
                 Ok(list) if !list.is_empty() => {
                     this.schemas = list;
                     let preferred = pool.driver().default_schema();
@@ -1069,7 +1069,7 @@ impl TuskApp {
         cx.notify();
         cx.spawn(async move |weak, cx: &mut AsyncApp| {
             let result = db::fetch_objects(&pool, &schema).await;
-            let _ = weak.update(cx, |this: &mut TuskApp, cx| {
+            let _ = weak.update(cx, |this: &mut TavoloApp, cx| {
                 this.objects_loading = false;
                 match result {
                     Ok(tree) => {
@@ -1328,7 +1328,7 @@ impl TuskApp {
             if !answer.await {
                 return;
             }
-            let _ = weak.update_in(cx, |this: &mut TuskApp, window, cx| {
+            let _ = weak.update_in(cx, |this: &mut TavoloApp, window, cx| {
                 if ix < this.tabs.len() {
                     this.close_tab_at(ix, cx);
                     this.focus.focus(window, cx);
@@ -1648,8 +1648,8 @@ impl TuskApp {
                 cx.notify();
             });
             cx.update(|cx| {
-                let view = cx.global::<TuskHandle>().0.clone();
-                view.update(cx, |this: &mut TuskApp, cx| {
+                let view = cx.global::<TavoloHandle>().0.clone();
+                view.update(cx, |this: &mut TavoloApp, cx| {
                     if let Some(WorkspaceTab::Sql(tab)) = this.tabs.get_mut(ix) {
                         tab.running = false;
                         tab.output = output;
@@ -1796,7 +1796,7 @@ impl TuskApp {
         );
         cx.spawn(async move |weak, cx: &mut AsyncApp| {
             if answer.await {
-                let _ = weak.update(cx, |this: &mut TuskApp, cx| {
+                let _ = weak.update(cx, |this: &mut TavoloApp, cx| {
                     this.run_sql_in_tab(ix, scope, cx)
                 });
             }
@@ -2233,7 +2233,7 @@ impl TuskApp {
         }
     }
 
-    /// Confirm handler for the overlay (called via the TuskHandle global).
+    /// Confirm handler for the overlay (called via the TavoloHandle global).
     pub fn palette_confirm(&mut self, row: usize, window: &mut Window, cx: &mut Context<Self>) {
         // Picking closes the palette: hand focus back to the app first, or
         // the dropped palette input takes it along and no shortcut matches.
@@ -2293,7 +2293,7 @@ impl TuskApp {
     }
 
     // Palette run functions (must match `RunFn`).
-    pub fn run_new_connection(_this: &mut TuskApp, _w: &mut Window, cx: &mut Context<TuskApp>) {
+    pub fn run_new_connection(_this: &mut TavoloApp, _w: &mut Window, cx: &mut Context<TavoloApp>) {
         crate::dialog::ConnDialog::open(cx);
     }
     /// A toast in the bottom-right corner (shown on the next frame).
@@ -2305,7 +2305,7 @@ impl TuskApp {
         self.toasts.push((None, msg.into()));
     }
 
-    pub fn run_quick_connect(this: &mut TuskApp, w: &mut Window, cx: &mut Context<TuskApp>) {
+    pub fn run_quick_connect(this: &mut TavoloApp, w: &mut Window, cx: &mut Context<TavoloApp>) {
         if let Some(conn) = this.form.saved.first().cloned() {
             this.form.selected = Some(0);
             this.form.load(&conn, w, cx);
@@ -2380,7 +2380,7 @@ impl TuskApp {
         crate::console::clear();
     }
 
-    pub fn run_disconnect(this: &mut TuskApp, _w: &mut Window, cx: &mut Context<TuskApp>) {
+    pub fn run_disconnect(this: &mut TavoloApp, _w: &mut Window, cx: &mut Context<TavoloApp>) {
         this.pool = None;
         this.tunnel = None;
         this.lsp = None;
@@ -2444,7 +2444,7 @@ impl TuskApp {
         let list_pool = pool.clone();
         cx.spawn(async move |weak, cx: &mut AsyncApp| {
             let dbs = db::fetch_databases(&list_pool).await;
-            let _ = weak.update(cx, |this: &mut TuskApp, cx| {
+            let _ = weak.update(cx, |this: &mut TavoloApp, cx| {
                 this.databases = dbs.unwrap_or_default();
                 cx.notify();
             });
@@ -2505,7 +2505,7 @@ impl TuskApp {
         cx.notify();
         cx.spawn(async move |weak, cx: &mut AsyncApp| {
             let result = db::connect(conn.clone(), password.clone(), None).await;
-            let _ = weak.update(cx, |this: &mut TuskApp, cx| {
+            let _ = weak.update(cx, |this: &mut TavoloApp, cx| {
                 match result {
                     Ok(c) => {
                         this.reset_workspace();
@@ -2547,7 +2547,7 @@ impl TuskApp {
             let result = db::connect(conn.clone(), pw.clone(), None)
                 .await
                 .map(|c| (c, pw));
-            let _ = weak.update(cx, |this: &mut TuskApp, cx| {
+            let _ = weak.update(cx, |this: &mut TavoloApp, cx| {
                 this.form.busy = false;
                 match result {
                     Ok((c, pw)) => {
@@ -2730,7 +2730,7 @@ impl TuskApp {
                 self.lsp = Some(client);
                 cx.spawn(async move |weak, cx: &mut AsyncApp| {
                     while let Some((uri, diags)) = diagnostics.recv().await {
-                        let alive = weak.update(cx, |this: &mut TuskApp, cx| {
+                        let alive = weak.update(cx, |this: &mut TavoloApp, cx| {
                             this.apply_diagnostics(&uri, diags, cx)
                         });
                         if alive.is_err() {
@@ -2918,7 +2918,7 @@ impl TuskApp {
         label: &str,
         hint: &str,
         cx: &mut Context<Self>,
-        on_click: impl Fn(&mut TuskApp, &ClickEvent, &mut Window, &mut Context<TuskApp>) + 'static,
+        on_click: impl Fn(&mut TavoloApp, &ClickEvent, &mut Window, &mut Context<TavoloApp>) + 'static,
     ) -> Stateful<Div> {
         let muted = cx.theme().muted_foreground;
         let foreground = cx.theme().foreground;
@@ -3261,7 +3261,7 @@ impl TuskApp {
                 }),
             )
             .context_menu(move |menu, window, cx| {
-                TuskApp::object_menu(kind_m.clone(), name_m.clone(), menu, window, cx)
+                TavoloApp::object_menu(kind_m.clone(), name_m.clone(), menu, window, cx)
             })
             .into_any_element()
     }
@@ -3541,7 +3541,7 @@ impl TuskApp {
         cx.notify();
         cx.spawn_in(window, async move |weak, cx| {
             let result = db::connect(conn.clone(), password.clone(), None).await;
-            let _ = weak.update_in(cx, |this: &mut TuskApp, window, cx| {
+            let _ = weak.update_in(cx, |this: &mut TavoloApp, window, cx| {
                 this.status_line = None;
                 match result {
                     Ok(c) => {
@@ -3988,7 +3988,7 @@ impl TuskApp {
     }
 }
 
-impl Render for TuskApp {
+impl Render for TavoloApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // A search typed in the connection manager must not keep filtering
         // the connections tree after it connected.
@@ -4059,8 +4059,8 @@ impl Render for TuskApp {
         }
         let t = cx.theme();
         div()
-            .id("tusk-app")
-            .key_context("TuskApp")
+            .id("tavolo-app")
+            .key_context("TavoloApp")
             .track_focus(&self.focus)
             .on_mouse_move(cx.listener(|this, e: &MouseMoveEvent, window, cx| {
                 if this.drag_ai_panel(f32::from(e.position.x), window, cx) {

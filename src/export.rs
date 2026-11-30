@@ -315,7 +315,7 @@ pub struct ExportWindow {
     busy: bool,
     notice: Option<(bool, String)>,
     /// The last export's file, for "Show in Finder". Revealing it right away
-    /// pulled Finder to the front mid-flow and left Tusk's windows stale.
+    /// pulled Finder to the front mid-flow and left Tavolo's windows stale.
     saved: Option<PathBuf>,
 }
 

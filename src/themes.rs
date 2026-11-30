@@ -1,7 +1,7 @@
 //! Built-in color themes for the settings window's theme picker.
 //!
-//! "Tusk Dark" (the user's "Le Blackque orange") is the default and is
-//! applied by `theme::apply_tusk_dark` exactly as before. Every other theme is
+//! "Tavolo Dark" (the user's "Le Blackque orange") is the default and is
+//! applied by `theme::apply_tavolo_dark` exactly as before. Every other theme is
 //! a [`Pal`] of well-known upstream palette values, turned into a kit
 //! `ThemeConfig` (the kit derives hover / active / button shades from the
 //! Base colors) plus a syntax `highlight` section for the SQL editor.
@@ -9,7 +9,7 @@
 use serde_json::{Value, json};
 
 /// Default dark theme (the user's theme, special-cased in `theme.rs`).
-pub const DEFAULT_DARK: &str = "Tusk Dark";
+pub const DEFAULT_DARK: &str = "Tavolo Dark";
 /// Default light theme, also the fallback when Omarchy's theme is unreadable.
 pub const DEFAULT_LIGHT: &str = "Catppuccin Latte";
 
@@ -274,11 +274,11 @@ pub fn config_json(p: &Pal) -> Value {
 }
 
 pub static PALETTES: &[Pal] = &[
-    // Tusk Light — default light theme: Tusk's blue accent, neutral whites,
-    // syntax hues matching Tusk Dark (keyword blue, type orange…) darkened
+    // Tavolo Light — default light theme: Tavolo's blue accent, neutral whites,
+    // syntax hues matching Tavolo Dark (keyword blue, type orange…) darkened
     // for contrast on white.
     Pal {
-        name: "Tusk Light",
+        name: "Tavolo Light",
         light: true,
         bg: 0xFFFFFF,
         surface: 0xF5F5F5,

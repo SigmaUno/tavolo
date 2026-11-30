@@ -1,4 +1,4 @@
-# Tusk with Nix
+# Tavolo with Nix
 
 The repository provides a flake for **x86_64 Linux**, including NixOS. Enable
 `nix-command` and `flakes` in your Nix configuration if they are not already
@@ -10,21 +10,21 @@ experimental-features = nix-command flakes
 
 ## Run or install
 
-Try Tusk without installing it:
+Try Tavolo without installing it:
 
 ```sh
-nix run github:SigmaUno/tusk
+nix run github:SigmaUno/tavolo
 ```
 
 Install it in your user profile, including the desktop launcher and icons:
 
 ```sh
-nix profile add github:SigmaUno/tusk#tusk
-tusk
+nix profile add github:SigmaUno/tavolo#tavolo
+tavolo
 ```
 
 On older Nix versions, use `nix profile install` instead of `nix profile add`.
-Update a profile installation with `nix profile upgrade tusk`.
+Update a profile installation with `nix profile upgrade tavolo`.
 
 The package uses the pinned, published Linux release, with its bundled
 `postgres-language-server` and patched `sqls`. It patches the ELF interpreter
@@ -33,17 +33,17 @@ PostgreSQL 18 client tools are included in the application's environment, so
 backup and restore work without separately installing `pg_dump`, `pg_restore`
 or `psql`. The package starts no PostgreSQL server.
 
-The wrapper respects explicit `TUSK_PGLS`, `TUSK_SQLS` and `TUSK_PG_BIN`
+The wrapper respects explicit `TAVOLO_PGLS`, `TAVOLO_SQLS` and `TAVOLO_PG_BIN`
 overrides. Connection profiles, settings and passwords use the same locations
 as other Linux installations.
 
 ## NixOS and Home Manager
 
-Add Tusk to your configuration's flake inputs:
+Add Tavolo to your configuration's flake inputs:
 
 ```nix
-inputs.tusk.url = "github:SigmaUno/tusk";
-inputs.tusk.inputs.nixpkgs.follows = "nixpkgs";
+inputs.tavolo.url = "github:SigmaUno/tavolo";
+inputs.tavolo.inputs.nixpkgs.follows = "nixpkgs";
 ```
 
 Pass your flake inputs to the NixOS module via `specialArgs = { inherit inputs; };`,
@@ -53,7 +53,7 @@ then add the package:
 { inputs, pkgs, ... }:
 {
   environment.systemPackages = [
-    inputs.tusk.packages.${pkgs.stdenv.hostPlatform.system}.tusk
+    inputs.tavolo.packages.${pkgs.stdenv.hostPlatform.system}.tavolo
   ];
 }
 ```
@@ -65,14 +65,14 @@ and use `home.packages` instead:
 { inputs, pkgs, ... }:
 {
   home.packages = [
-    inputs.tusk.packages.${pkgs.stdenv.hostPlatform.system}.tusk
+    inputs.tavolo.packages.${pkgs.stdenv.hostPlatform.system}.tavolo
   ];
 }
 ```
 
-Alternatively, apply `inputs.tusk.overlays.default` to your Nixpkgs instance
-and install `pkgs.tusk-database`. The overlay uses this name because Nixpkgs
-already has an unrelated Evernote application named `tusk`.
+Alternatively, apply `inputs.tavolo.overlays.default` to your Nixpkgs instance
+and install `pkgs.tavolo-database`. The overlay uses this name because Nixpkgs
+already has an unrelated Evernote application named `tavolo`.
 
 ## Desktop requirements
 
@@ -86,7 +86,7 @@ On other Linux distributions, Nix applications may need
 drivers:
 
 ```sh
-nix run --impure github:nix-community/nixGL -- nix run github:SigmaUno/tusk
+nix run --impure github:nix-community/nixGL -- nix run github:SigmaUno/tavolo
 ```
 
 ## Working on the Nix package
@@ -109,7 +109,7 @@ in `nix/package.nix`. Get the new hash with:
 
 ```sh
 nix store prefetch-file --json --hash-type sha256 \
-  "https://github.com/SigmaUno/tusk/releases/download/v<VERSION>/Tusk-<VERSION>-ubuntu-amd64.deb"
+  "https://github.com/SigmaUno/tavolo/releases/download/v<VERSION>/Tavolo-<VERSION>-ubuntu-amd64.deb"
 ```
 
 Run `nix flake check` after updating. Keep `flake.lock` committed; update its

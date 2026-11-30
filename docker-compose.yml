@@ -1,22 +1,22 @@
 services:
   postgres:
     image: docker.io/library/postgres:17
-    container_name: tusk-postgres
+    container_name: tavolo-postgres
     restart: unless-stopped
     ports:
       - "55432:5432"
     environment:
-      POSTGRES_USER: tusk
-      POSTGRES_PASSWORD: tusk
-      POSTGRES_DB: tusk_dev
+      POSTGRES_USER: tavolo
+      POSTGRES_PASSWORD: tavolo
+      POSTGRES_DB: tavolo_dev
     volumes:
-      - tusk-pgdata:/var/lib/postgresql/data
+      - tavolo-pgdata:/var/lib/postgresql/data
       - ./seed:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tusk -d tusk_dev"]
+      test: ["CMD-SHELL", "pg_isready -U tavolo -d tavolo_dev"]
       interval: 5s
       timeout: 3s
       retries: 10
 
 volumes:
-  tusk-pgdata:
+  tavolo-pgdata:

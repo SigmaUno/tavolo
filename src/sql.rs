@@ -535,7 +535,7 @@ fn result_cell_menu(
                         .collect();
                     let json =
                         crate::copy_as::format_rows(CopyFormat::Json, &cols, &[row], None, false);
-                    let view = cx.global::<crate::app::TuskHandle>().0.clone();
+                    let view = cx.global::<crate::app::TavoloHandle>().0.clone();
                     view.update(cx, |app, cx| {
                         app.send_to_chat(tr!("sql.result_row"), json, "json", window, cx)
                     });
@@ -816,22 +816,22 @@ mod live_edit_tests {
         setup: Vec<&'static str>,
     ) -> Case {
         let (select, check) = match engine {
-            E::MongoDb => ("db.tusk_edit.find({_id: 1})", "db.tusk_edit.find({_id: 1})"),
+            E::MongoDb => ("db.tavolo_edit.find({_id: 1})", "db.tavolo_edit.find({_id: 1})"),
             E::DynamoDb => (
-                r#"SELECT * FROM "tusk_edit" WHERE id = 1"#,
-                r#"SELECT * FROM "tusk_edit" WHERE id = 1"#,
+                r#"SELECT * FROM "tavolo_edit" WHERE id = 1"#,
+                r#"SELECT * FROM "tavolo_edit" WHERE id = 1"#,
             ),
             E::Postgres => (
-                "SELECT id, v, upper(v) AS shout FROM tusk_scratch.tusk_edit WHERE id = 1",
-                "SELECT v FROM tusk_scratch.tusk_edit WHERE id = 1",
+                "SELECT id, v, upper(v) AS shout FROM tavolo_scratch.tavolo_edit WHERE id = 1",
+                "SELECT v FROM tavolo_scratch.tavolo_edit WHERE id = 1",
             ),
             E::Cassandra => (
-                "SELECT id, v, writetime(v) AS shout FROM tusk_edit WHERE id = 1",
-                "SELECT v FROM tusk_edit WHERE id = 1",
+                "SELECT id, v, writetime(v) AS shout FROM tavolo_edit WHERE id = 1",
+                "SELECT v FROM tavolo_edit WHERE id = 1",
             ),
             _ => (
-                "SELECT id, v, upper(v) AS shout FROM tusk_edit WHERE id = 1",
-                "SELECT v FROM tusk_edit WHERE id = 1",
+                "SELECT id, v, upper(v) AS shout FROM tavolo_edit WHERE id = 1",
+                "SELECT v FROM tavolo_edit WHERE id = 1",
             ),
         };
         Case {
@@ -858,10 +858,10 @@ mod live_edit_tests {
     #[test]
     fn live_result_edits() {
         let rt = crate::db::runtime();
-        let tmp = std::env::temp_dir().join(format!("tusk_result_edit_{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("tavolo_result_edit_{}", std::process::id()));
         let _ = std::fs::create_dir_all(&tmp);
         let std_setup = |create: &'static str, insert: &'static str| {
-            vec!["DROP TABLE IF EXISTS tusk_edit", create, insert]
+            vec!["DROP TABLE IF EXISTS tavolo_edit", create, insert]
         };
         let cases = vec![
             case(
@@ -869,11 +869,11 @@ mod live_edit_tests {
                 33306,
                 "root",
                 "shop",
-                "tusk",
+                "tavolo",
                 "shop",
                 std_setup(
-                    "CREATE TABLE tusk_edit (id INT PRIMARY KEY, v VARCHAR(50))",
-                    "INSERT INTO tusk_edit VALUES (1, 'a'), (2, 'b')",
+                    "CREATE TABLE tavolo_edit (id INT PRIMARY KEY, v VARCHAR(50))",
+                    "INSERT INTO tavolo_edit VALUES (1, 'a'), (2, 'b')",
                 ),
             ),
             case(
@@ -881,11 +881,11 @@ mod live_edit_tests {
                 33307,
                 "root",
                 "shop",
-                "tusk",
+                "tavolo",
                 "shop",
                 std_setup(
-                    "CREATE TABLE tusk_edit (id INT PRIMARY KEY, v VARCHAR(50))",
-                    "INSERT INTO tusk_edit VALUES (1, 'a'), (2, 'b')",
+                    "CREATE TABLE tavolo_edit (id INT PRIMARY KEY, v VARCHAR(50))",
+                    "INSERT INTO tavolo_edit VALUES (1, 'a'), (2, 'b')",
                 ),
             ),
             case(
@@ -893,25 +893,25 @@ mod live_edit_tests {
                 31433,
                 "sa",
                 "master",
-                "Tusk_pass123",
+                "Tavolo_pass123",
                 "dbo",
                 vec![
-                    "IF OBJECT_ID('dbo.tusk_edit') IS NOT NULL DROP TABLE dbo.tusk_edit",
-                    "CREATE TABLE dbo.tusk_edit (id INT PRIMARY KEY, v NVARCHAR(50))",
-                    "INSERT INTO dbo.tusk_edit VALUES (1, 'a'), (2, 'b')",
+                    "IF OBJECT_ID('dbo.tavolo_edit') IS NOT NULL DROP TABLE dbo.tavolo_edit",
+                    "CREATE TABLE dbo.tavolo_edit (id INT PRIMARY KEY, v NVARCHAR(50))",
+                    "INSERT INTO dbo.tavolo_edit VALUES (1, 'a'), (2, 'b')",
                 ],
             ),
             case(
                 E::Oracle,
                 31521,
-                "tusk",
+                "tavolo",
                 "FREEPDB1",
-                "tusk",
-                "TUSK",
+                "tavolo",
+                "TAVOLO",
                 vec![
-                    "BEGIN EXECUTE IMMEDIATE 'DROP TABLE tusk_edit'; EXCEPTION WHEN OTHERS THEN NULL; END;",
-                    "CREATE TABLE tusk_edit (id NUMBER(10) PRIMARY KEY, v VARCHAR2(50))",
-                    "INSERT INTO tusk_edit VALUES (1, 'a')",
+                    "BEGIN EXECUTE IMMEDIATE 'DROP TABLE tavolo_edit'; EXCEPTION WHEN OTHERS THEN NULL; END;",
+                    "CREATE TABLE tavolo_edit (id NUMBER(10) PRIMARY KEY, v VARCHAR2(50))",
+                    "INSERT INTO tavolo_edit VALUES (1, 'a')",
                 ],
             ),
             case(
@@ -919,11 +919,11 @@ mod live_edit_tests {
                 38123,
                 "default",
                 "shop",
-                "tusk",
+                "tavolo",
                 "shop",
                 std_setup(
-                    "CREATE TABLE tusk_edit (id UInt32, v String) ENGINE = MergeTree ORDER BY id",
-                    "INSERT INTO tusk_edit VALUES (1, 'a'), (2, 'b')",
+                    "CREATE TABLE tavolo_edit (id UInt32, v String) ENGINE = MergeTree ORDER BY id",
+                    "INSERT INTO tavolo_edit VALUES (1, 'a'), (2, 'b')",
                 ),
             ),
             case(
@@ -934,22 +934,22 @@ mod live_edit_tests {
                 "",
                 "public",
                 std_setup(
-                    "CREATE TABLE tusk_edit (id INT PRIMARY KEY, v STRING)",
-                    "INSERT INTO tusk_edit VALUES (1, 'a'), (2, 'b')",
+                    "CREATE TABLE tavolo_edit (id INT PRIMARY KEY, v STRING)",
+                    "INSERT INTO tavolo_edit VALUES (1, 'a'), (2, 'b')",
                 ),
             ),
             case(
                 E::Postgres,
                 55432,
-                "tusk",
-                "tusk_dev",
-                "tusk",
-                "tusk_scratch",
+                "tavolo",
+                "tavolo_dev",
+                "tavolo",
+                "tavolo_scratch",
                 vec![
-                    "CREATE SCHEMA IF NOT EXISTS tusk_scratch",
-                    "DROP TABLE IF EXISTS tusk_scratch.tusk_edit",
-                    "CREATE TABLE tusk_scratch.tusk_edit (id int PRIMARY KEY, v text)",
-                    "INSERT INTO tusk_scratch.tusk_edit VALUES (1, 'a'), (2, 'b')",
+                    "CREATE SCHEMA IF NOT EXISTS tavolo_scratch",
+                    "DROP TABLE IF EXISTS tavolo_scratch.tavolo_edit",
+                    "CREATE TABLE tavolo_scratch.tavolo_edit (id int PRIMARY KEY, v text)",
+                    "INSERT INTO tavolo_scratch.tavolo_edit VALUES (1, 'a'), (2, 'b')",
                 ],
             ),
             case(
@@ -960,8 +960,8 @@ mod live_edit_tests {
                 "",
                 "main",
                 std_setup(
-                    "CREATE TABLE tusk_edit (id INTEGER PRIMARY KEY, v TEXT)",
-                    "INSERT INTO tusk_edit VALUES (1, 'a'), (2, 'b')",
+                    "CREATE TABLE tavolo_edit (id INTEGER PRIMARY KEY, v TEXT)",
+                    "INSERT INTO tavolo_edit VALUES (1, 'a'), (2, 'b')",
                 ),
             ),
             case(
@@ -972,8 +972,8 @@ mod live_edit_tests {
                 "",
                 "main",
                 std_setup(
-                    "CREATE TABLE tusk_edit (id INTEGER PRIMARY KEY, v VARCHAR)",
-                    "INSERT INTO tusk_edit VALUES (1, 'a'), (2, 'b')",
+                    "CREATE TABLE tavolo_edit (id INTEGER PRIMARY KEY, v VARCHAR)",
+                    "INSERT INTO tavolo_edit VALUES (1, 'a'), (2, 'b')",
                 ),
             ),
             case(
@@ -984,34 +984,34 @@ mod live_edit_tests {
                 "",
                 "public",
                 std_setup(
-                    "CREATE TABLE tusk_edit (id INT PRIMARY KEY, v VARCHAR(50))",
-                    "INSERT INTO tusk_edit VALUES (1, 'a')",
+                    "CREATE TABLE tavolo_edit (id INT PRIMARY KEY, v VARCHAR(50))",
+                    "INSERT INTO tavolo_edit VALUES (1, 'a')",
                 ),
             ),
             case(
                 E::Cassandra,
                 39042,
                 "",
-                "tusk_edit_ks",
+                "tavolo_edit_ks",
                 "",
-                "tusk_edit_ks",
+                "tavolo_edit_ks",
                 vec![
-                    "CREATE KEYSPACE IF NOT EXISTS tusk_edit_ks WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}",
-                    "DROP TABLE IF EXISTS tusk_edit_ks.tusk_edit",
-                    "CREATE TABLE tusk_edit_ks.tusk_edit (id int PRIMARY KEY, v text)",
-                    "INSERT INTO tusk_edit_ks.tusk_edit (id, v) VALUES (1, 'a')",
+                    "CREATE KEYSPACE IF NOT EXISTS tavolo_edit_ks WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}",
+                    "DROP TABLE IF EXISTS tavolo_edit_ks.tavolo_edit",
+                    "CREATE TABLE tavolo_edit_ks.tavolo_edit (id int PRIMARY KEY, v text)",
+                    "INSERT INTO tavolo_edit_ks.tavolo_edit (id, v) VALUES (1, 'a')",
                 ],
             ),
             case(
                 E::MongoDb,
                 37017,
                 "",
-                "tusk_edit_db",
+                "tavolo_edit_db",
                 "",
-                "tusk_edit_db",
+                "tavolo_edit_db",
                 vec![
-                    "db.tusk_edit.drop()",
-                    r#"db.tusk_edit.insertMany([{_id: 1, v: "a"}, {_id: 2, v: "b", extra: true}])"#,
+                    "db.tavolo_edit.drop()",
+                    r#"db.tavolo_edit.insertMany([{_id: 1, v: "a"}, {_id: 2, v: "b", extra: true}])"#,
                 ],
             ),
         ];
@@ -1096,9 +1096,9 @@ mod live_edit_tests {
             // instead: a self-join's columns of one table stay editable).
             if !matches!(c.engine, E::MongoDb | E::Postgres) {
                 let join = if c.engine == E::Postgres {
-                    "SELECT a.id, a.v FROM tusk_scratch.tusk_edit a JOIN tusk_scratch.tusk_edit b ON a.id = b.id"
+                    "SELECT a.id, a.v FROM tavolo_scratch.tavolo_edit a JOIN tavolo_scratch.tavolo_edit b ON a.id = b.id"
                 } else {
-                    "SELECT a.id, a.v FROM tusk_edit a JOIN tusk_edit b ON a.id = b.id"
+                    "SELECT a.id, a.v FROM tavolo_edit a JOIN tavolo_edit b ON a.id = b.id"
                 };
                 let r = rt.block_on(crate::db::result_edit_source(
                     &db,
@@ -1112,10 +1112,10 @@ mod live_edit_tests {
                 );
             }
             let _ = rt.block_on(d.exec(match c.engine {
-                E::MongoDb => "db.tusk_edit.drop()".into(),
-                E::Cassandra => "DROP KEYSPACE tusk_edit_ks".into(),
-                E::Postgres => "DROP TABLE tusk_scratch.tusk_edit".into(),
-                _ => "DROP TABLE tusk_edit".into(),
+                E::MongoDb => "db.tavolo_edit.drop()".into(),
+                E::Cassandra => "DROP KEYSPACE tavolo_edit_ks".into(),
+                E::Postgres => "DROP TABLE tavolo_scratch.tavolo_edit".into(),
+                _ => "DROP TABLE tavolo_edit".into(),
             }));
         }
         let _ = std::fs::remove_dir_all(&tmp);

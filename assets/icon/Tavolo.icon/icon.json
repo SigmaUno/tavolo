@@ -21,8 +21,8 @@
         {
           "glass": false,
           "hidden": false,
-          "image-name": "elephant.svg",
-          "name": "elephant",
+          "image-name": "tavolo.svg",
+          "name": "tavolo",
           "position": {
             "scale": 1.0,
             "translation-in-points": [

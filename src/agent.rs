@@ -196,17 +196,17 @@ fn s(v: &Value) -> String {
 }
 
 /// Text of a content block (text, or the name / text of a resource).
-/// URI of the database context Tusk sends with every prompt.
-pub(crate) const CONTEXT_URI: &str = "tusk://context";
+/// URI of the database context Tavolo sends with every prompt.
+pub(crate) const CONTEXT_URI: &str = "tavolo://context";
 
-/// A prompt block carrying Tusk's injected context (not something the user typed).
+/// A prompt block carrying Tavolo's injected context (not something the user typed).
 fn is_context_block(b: &Value) -> bool {
     matches!(b["type"].as_str(), Some("resource" | "resource_link"))
         && (b["resource"]["uri"] == CONTEXT_URI || b["uri"] == CONTEXT_URI)
 }
 
 /// The user's own words from a replayed prompt: agents replay the injected
-/// context as text (`tusk://context` plus `<context ref="tusk://context">…
+/// context as text (`tavolo://context` plus `<context ref="tavolo://context">…
 /// </context>`), which must not show in the user's bubble.
 pub(crate) fn strip_injected_context(text: &str) -> String {
     let open = format!("<context ref=\"{CONTEXT_URI}\">");
@@ -221,7 +221,7 @@ pub(crate) fn strip_injected_context(text: &str) -> String {
         }
     }
     out.push_str(rest);
-    // Replayed chunks can arrive glued together ("…the numbertusk://context"),
+    // Replayed chunks can arrive glued together ("…the numbertavolo://context"),
     // so the bare URI is also dropped where it ends a line.
     out.lines()
         .map(|l| l.trim_end().strip_suffix(CONTEXT_URI).unwrap_or(l))
@@ -980,7 +980,7 @@ impl AgentThread {
                 }
             }
             "user_message_chunk" => {
-                // A replayed prompt also carries Tusk's context block.
+                // A replayed prompt also carries Tavolo's context block.
                 if is_context_block(&u["content"]) {
                     return;
                 }
@@ -1459,18 +1459,18 @@ mod tests {
     #[test]
     fn replayed_prompt_hides_injected_context() {
         assert_eq!(
-            strip_injected_context("Reply with just the numbertusk://context"),
+            strip_injected_context("Reply with just the numbertavolo://context"),
             "Reply with just the number"
         );
-        let replay = "why is it slow?\ntusk://context\n<context ref=\"tusk://context\">\nYou are the assistant inside Tusk…\nConnection: x\n</context>";
+        let replay = "why is it slow?\ntavolo://context\n<context ref=\"tavolo://context\">\nYou are the assistant inside Tavolo…\nConnection: x\n</context>";
         assert_eq!(strip_injected_context(replay), "why is it slow?");
         assert_eq!(
-            strip_injected_context("[@tusk://context](tusk://context)\nhi"),
+            strip_injected_context("[@tavolo://context](tavolo://context)\nhi"),
             "hi"
         );
         // Cut off mid-context (still streaming): nothing of it shows.
         assert_eq!(
-            strip_injected_context("hi <context ref=\"tusk://context\">You are"),
+            strip_injected_context("hi <context ref=\"tavolo://context\">You are"),
             "hi"
         );
         assert_eq!(
@@ -1478,10 +1478,10 @@ mod tests {
             "plain <context> tag"
         );
         assert!(is_context_block(
-            &json!({"type":"resource","resource":{"uri":"tusk://context","text":"x"}})
+            &json!({"type":"resource","resource":{"uri":"tavolo://context","text":"x"}})
         ));
         assert!(!is_context_block(
-            &json!({"type":"text","text":"tusk://context"})
+            &json!({"type":"text","text":"tavolo://context"})
         ));
     }
 

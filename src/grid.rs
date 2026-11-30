@@ -1735,7 +1735,7 @@ fn cell_menu(
         move |m, _, _| {
             let quick = |label: String, op: FilterOp, v: String| {
                 PopupMenuItem::new(label).on_click(move |_, window, cx| {
-                    let view = cx.global::<crate::app::TuskHandle>().0.clone();
+                    let view = cx.global::<crate::app::TavoloHandle>().0.clone();
                     view.update(cx, |app, cx| {
                         app.quick_filter(col_ix, op, v.clone(), window, cx)
                     });
@@ -1843,7 +1843,7 @@ fn cell_menu(
                     let (Some(json), table) = (d.row_json(row_ix), d.table.clone()) else {
                         return;
                     };
-                    let view = cx.global::<crate::app::TuskHandle>().0.clone();
+                    let view = cx.global::<crate::app::TavoloHandle>().0.clone();
                     view.update(cx, |app, cx| {
                         app.send_to_chat(
                             tr!("grid.row_of", table = table),

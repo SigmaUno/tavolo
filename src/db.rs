@@ -225,8 +225,8 @@ pub fn dev_default() -> SavedConnection {
         name: "Local Docker".to_string(),
         host: "127.0.0.1".to_string(),
         port: 55432,
-        database: "tusk_dev".to_string(),
-        user: "tusk".to_string(),
+        database: "tavolo_dev".to_string(),
+        user: "tavolo".to_string(),
         ssl: SslMode::Prefer,
         folder: None,
         tag: Some(ConnTag::Local),
@@ -236,23 +236,23 @@ pub fn dev_default() -> SavedConnection {
     }
 }
 
-/// `~/Library/Application Support/tusk/connections.json` on macOS.
+/// `~/Library/Application Support/tavolo/connections.json` on macOS.
 pub fn connections_path() -> PathBuf {
     app_dir().join("connections.json")
 }
 
-/// `~/Library/Application Support/tusk`. On first run the folder of the
+/// `~/Library/Application Support/tavolo`. On first run the folder of the
 /// app's previous name is copied over (once — the old one is kept).
 pub(crate) fn app_dir() -> PathBuf {
     static DIR: LazyLock<PathBuf> = LazyLock::new(|| {
         // A separate profile (connections, settings, history) for test runs.
-        if let Some(d) = std::env::var_os("TUSK_DATA_DIR") {
+        if let Some(d) = std::env::var_os("TAVOLO_DATA_DIR") {
             return PathBuf::from(d);
         }
         let base = dirs::data_dir().unwrap_or_else(|| PathBuf::from("."));
-        let dir = base.join("tusk");
-        // The data folder under the app's previous name, Veri (copied once).
-        let old = base.join("veri");
+        let dir = base.join("tavolo");
+        // The data folder under the app's previous name, Tusk (copied once).
+        let old = base.join("tusk");
         if !dir.exists() && old.is_dir() {
             let _ = std::fs::create_dir_all(&dir);
             if let Ok(entries) = std::fs::read_dir(&old) {
@@ -402,7 +402,7 @@ pub fn save_groups(groups: &[String]) -> anyhow::Result<()> {
     write_atomic(&groups_path(), &serde_json::to_string_pretty(groups)?)
 }
 
-/// The profile Tusk was last connected to (no password) — reopened on launch.
+/// The profile Tavolo was last connected to (no password) — reopened on launch.
 fn last_connection_path() -> PathBuf {
     connections_path().with_file_name("last_connection.json")
 }
@@ -437,11 +437,11 @@ pub const CREDENTIAL_STORE: &str = if cfg!(target_os = "macos") {
     "Keyring"
 };
 
-const KEYCHAIN_SERVICE: &str = "tusk-postgres";
-/// Keychain services under the app's previous name, Veri: read once and
+const KEYCHAIN_SERVICE: &str = "tavolo-postgres";
+/// Keychain services under the app's previous name, Tusk: read once and
 /// copied to the ones above, so passwords saved before the rename keep working.
-const LEGACY_SERVICE: &str = "veri-postgres";
-const LEGACY_SSH_SERVICE: &str = "veri-ssh";
+const LEGACY_SERVICE: &str = "tusk-postgres";
+const LEGACY_SSH_SERVICE: &str = "tusk-ssh";
 
 /// Read a secret; if only the pre-rename item exists, copy it to the
 /// new service so the next read is direct.
@@ -469,7 +469,7 @@ pub fn save_password(connection_name: &str, password: &str) -> Result<(), String
         .map_err(|e| e.to_string())
 }
 
-const KEYCHAIN_SSH_SERVICE: &str = "tusk-ssh";
+const KEYCHAIN_SSH_SERVICE: &str = "tavolo-ssh";
 
 fn ssh_entry(connection_name: &str) -> Result<keyring::Entry, String> {
     keyring::Entry::new(KEYCHAIN_SSH_SERVICE, connection_name).map_err(|e| e.to_string())
@@ -513,7 +513,7 @@ pub fn load_password(connection_name: &str) -> Result<String, String> {
 static RUNTIME: LazyLock<tokio::runtime::Runtime> = LazyLock::new(|| {
     tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
-        .thread_name("tusk-sqlx")
+        .thread_name("tavolo-sqlx")
         .enable_all()
         .build()
         .expect("tokio runtime")
@@ -1213,7 +1213,7 @@ pub(crate) async fn pg_fetch_count(
 
 /// Name of the synthetic first column carrying the row's `ctid` (editable
 /// tables only — views have no ctid).
-pub const CTID_COL: &str = "__tusk_ctid";
+pub const CTID_COL: &str = "__tavolo_ctid";
 
 /// One window of rows as ordered JSON values (`row_to_json` preserves nulls;
 /// `preserve_order` keeps column order). `order_by` is a trusted ORDER BY
@@ -1841,7 +1841,7 @@ mod tests {
 
     /// A fresh scratch folder under the system temp dir.
     fn scratch(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("tusk-test-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tavolo-test-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -1913,9 +1913,9 @@ mod tests {
         connect_options(
             "127.0.0.1",
             55432,
-            "tusk_dev",
-            "tusk",
-            "tusk",
+            "tavolo_dev",
+            "tavolo",
+            "tavolo",
             SslMode::Prefer,
         )
     }
@@ -1924,7 +1924,7 @@ mod tests {
     fn test_connection_ok_against_docker() {
         let v = RUNTIME
             .handle()
-            .block_on(test_connect(dev_default(), "tusk".into(), None))
+            .block_on(test_connect(dev_default(), "tavolo".into(), None))
             .expect("docker PG reachable");
         assert!(v.contains("PostgreSQL"), "unexpected version: {v}");
     }
@@ -2004,9 +2004,9 @@ mod tests {
             .block_on(async {
                 // NOTE: TEMP tables are per-session; the pool may use another
                 // connection, so the test uses a real table + cleanup.
-                pg_run_exec(&pool, "CREATE TABLE tusk_test_tmp (a INT)").await?;
-                let n = pg_run_exec(&pool, "INSERT INTO tusk_test_tmp VALUES (1),(2)").await?;
-                pg_run_exec(&pool, "DROP TABLE tusk_test_tmp").await?;
+                pg_run_exec(&pool, "CREATE TABLE tavolo_test_tmp (a INT)").await?;
+                let n = pg_run_exec(&pool, "INSERT INTO tavolo_test_tmp VALUES (1),(2)").await?;
+                pg_run_exec(&pool, "DROP TABLE tavolo_test_tmp").await?;
                 Ok::<_, String>(n)
             })
             .expect("ddl+insert");
@@ -2135,11 +2135,11 @@ mod tests {
     /// opt in for local testing, since headless CI has no session bus.
     #[test]
     fn credential_store_roundtrip() {
-        if cfg!(target_os = "linux") && std::env::var_os("TUSK_TEST_KEYRING").is_none() {
-            eprintln!("skip: set TUSK_TEST_KEYRING=1 with a Secret Service session");
+        if cfg!(target_os = "linux") && std::env::var_os("TAVOLO_TEST_KEYRING").is_none() {
+            eprintln!("skip: set TAVOLO_TEST_KEYRING=1 with a Secret Service session");
             return;
         }
-        let name = format!("tusk-test-{}", std::process::id());
+        let name = format!("tavolo-test-{}", std::process::id());
         save_password(&name, "s3cret-ü").expect("save");
         assert_eq!(load_password(&name).expect("load"), "s3cret-ü");
         keyring_entry(&name)
@@ -2149,9 +2149,9 @@ mod tests {
         assert!(load_password(&name).is_err());
     }
 
-    /// End-to-end SSH tunnel: jump host = the `tusk-ssh-test` container
+    /// End-to-end SSH tunnel: jump host = the `tavolo-ssh-test` container
     /// (openssh-server on :2222, same Docker network as Postgres), target
-    /// `tusk-postgres:5432` resolved *on the jump host*. Skipped when the
+    /// `tavolo-postgres:5432` resolved *on the jump host*. Skipped when the
     /// container isn't running.
     #[test]
     fn ssh_tunnel_reaches_postgres() {
@@ -2159,23 +2159,23 @@ mod tests {
             eprintln!("skip: no ssh test container on :2222");
             return;
         }
-        let kh = std::env::temp_dir().join(format!("tusk-kh-{}", std::process::id()));
+        let kh = std::env::temp_dir().join(format!("tavolo-kh-{}", std::process::id()));
         // SAFETY: single-threaded setup before the connect below.
-        unsafe { std::env::set_var("TUSK_KNOWN_HOSTS", &kh) };
+        unsafe { std::env::set_var("TAVOLO_KNOWN_HOSTS", &kh) };
         let mut conn = dev_default();
-        conn.host = "tusk-postgres".into();
+        conn.host = "tavolo-postgres".into();
         conn.port = 5432;
         conn.ssh = Some(SshConfig {
             host: "127.0.0.1".into(),
             port: 2222,
-            user: "tusk".into(),
+            user: "tavolo".into(),
             key_path: None,
         });
         let v = RUNTIME
             .handle()
             .block_on(test_connect(
                 conn.clone(),
-                "tusk".into(),
+                "tavolo".into(),
                 Some("sshpass".into()),
             ))
             .expect("postgres through the ssh tunnel");
@@ -2183,7 +2183,7 @@ mod tests {
         // Wrong SSH password → a real SSH auth error, not a hang.
         let err = RUNTIME
             .handle()
-            .block_on(test_connect(conn, "tusk".into(), Some("nope".into())))
+            .block_on(test_connect(conn, "tavolo".into(), Some("nope".into())))
             .expect_err("bad ssh password");
         assert!(err.contains("SSH authentication"), "{err}");
         let _ = std::fs::remove_file(kh);
@@ -2206,7 +2206,7 @@ mod tests {
     fn connections_json_roundtrip() {
         let list = vec![dev_default()];
         let json = serde_json::to_string(&list).unwrap();
-        assert!(!json.contains("tusk\"") || true); // password must never be here
+        assert!(!json.contains("tavolo\"") || true); // password must never be here
         let back: Vec<SavedConnection> = serde_json::from_str(&json).unwrap();
         assert_eq!(back[0].port, 55432);
     }
