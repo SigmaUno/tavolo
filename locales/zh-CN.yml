@@ -445,10 +445,13 @@ conn:
     region: 区域
     access_key: 访问密钥
     endpoint: 端点
+    auth_source: 认证数据库
+    replica_set: 副本集
   ph:
     cloudflare_account: Cloudflare 账户 ID
     dataset: my_dataset（可选）
     endpoint: http://localhost:8000（可选）
+    replica_set: rs0（可选）
     name: 我的数据库
     password: 密码（存储于 %{store}）
     folder: 无分组

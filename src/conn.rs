@@ -46,6 +46,12 @@ pub fn option_fields() -> Vec<(&'static str, String, String)> {
             tr!("conn.field.endpoint"),
             tr!("conn.ph.endpoint"),
         ),
+        ("auth_source", tr!("conn.field.auth_source"), "admin".into()),
+        (
+            "replica_set",
+            tr!("conn.field.replica_set"),
+            tr!("conn.ph.replica_set"),
+        ),
     ]
 }
 

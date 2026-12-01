@@ -628,6 +628,9 @@ pub struct ParsedUrl {
     pub database: Option<String>,
     /// File path (sqlite:///path) or the whole URL (libsql://…).
     pub path: Option<String>,
+    /// Engine-specific options carried by the query string, keyed like
+    /// `SavedConnection::options` (MongoDB: `auth_source`, `replica_set`).
+    pub options: std::collections::BTreeMap<String, String>,
 }
 
 /// `scheme://user:pass@host:port/db` for any engine's scheme.
@@ -684,7 +687,24 @@ pub fn parse_url(url: &str) -> Option<ParsedUrl> {
         }
         String::from_utf8_lossy(&out).to_string()
     };
-    let rest = rest.split(['?', '#']).next().unwrap_or("");
+    let rest = rest.split('#').next().unwrap_or("");
+    let (rest, query) = rest.split_once('?').unwrap_or((rest, ""));
+    if engine == Engine::MongoDb {
+        for pair in query.split('&') {
+            let Some((k, v)) = pair.split_once('=') else {
+                continue;
+            };
+            let key = match k.to_ascii_lowercase().as_str() {
+                "authsource" => "auth_source",
+                "replicaset" => "replica_set",
+                _ => continue,
+            };
+            let v = decode(v);
+            if !v.is_empty() {
+                out.options.insert(key.into(), v);
+            }
+        }
+    }
     let (auth, hostpath) = match rest.rsplit_once('@') {
         Some((a, h)) => (Some(a), h),
         None => (None, rest),
@@ -697,7 +717,10 @@ pub fn parse_url(url: &str) -> Option<ParsedUrl> {
     let (hostport, db) = hostpath
         .split_once('/')
         .map_or((hostpath, None), |(h, d)| (h, Some(d)));
+    // A MongoDB seed list (`h1:27017,h2:27017`) stays whole in the host field.
+    let multi = engine == Engine::MongoDb && hostport.contains(',');
     let (host, port) = match hostport.rsplit_once(':') {
+        _ if multi => (hostport, None),
         Some((h, p)) if p.chars().all(|c| c.is_ascii_digit()) && !p.is_empty() => {
             (h, p.parse().ok())
         }
@@ -748,6 +771,29 @@ mod tests {
         assert_eq!(s.path.as_deref(), Some("/tmp/a.db"));
         assert!(super::parse_url("nope").is_none());
         assert_eq!(super::parse_url("redis://localhost").unwrap().port, None);
+    }
+
+    #[test]
+    fn mongo_urls_keep_options_and_seed_lists() {
+        let u = super::parse_url(
+            "mongodb://app:pw@h1:27017,h2:27018/app_db?replicaSet=rs0&authSource=app_db&tls=true",
+        )
+        .unwrap();
+        assert_eq!(u.engine, Engine::MongoDb);
+        assert_eq!(u.host.as_deref(), Some("h1:27017,h2:27018"));
+        assert_eq!(u.port, None);
+        assert_eq!(u.database.as_deref(), Some("app_db"));
+        assert_eq!(
+            u.options.get("auth_source").map(String::as_str),
+            Some("app_db")
+        );
+        assert_eq!(
+            u.options.get("replica_set").map(String::as_str),
+            Some("rs0")
+        );
+        let single = super::parse_url("mongodb://localhost:27017/?authSource=x").unwrap();
+        assert_eq!(single.host.as_deref(), Some("localhost"));
+        assert_eq!(single.port, Some(27017));
     }
 
     #[test]
