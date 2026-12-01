@@ -743,6 +743,10 @@ impl ConnDialog {
                     ])
                     .into_any_element(),
                 );
+                if engine == Engine::MongoDb {
+                    rows.extend(opt_row(&tr!("conn.field.auth_source"), "auth_source"));
+                    rows.extend(opt_row(&tr!("conn.field.replica_set"), "replica_set"));
+                }
                 if !matches!(engine, Engine::Redis | Engine::Cassandra | Engine::MongoDb) {
                     rows.push(
                         line(vec![
@@ -1228,6 +1232,11 @@ impl ConnDialog {
         }
         if let Some(d) = parsed.database {
             set(&self.form.database, d, window, cx);
+        }
+        for (k, v) in parsed.options {
+            if let Some(e) = self.option(&k) {
+                set(&e, v, window, cx);
+            }
         }
         let file = parsed.path.as_deref().map(|p| {
             std::path::Path::new(p)

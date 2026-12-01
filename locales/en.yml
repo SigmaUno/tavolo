@@ -448,10 +448,13 @@ conn:
     region: Region
     access_key: Access Key
     endpoint: Endpoint
+    auth_source: Auth Database
+    replica_set: Replica Set
   ph:
     cloudflare_account: Cloudflare account id
     dataset: my_dataset (optional)
     endpoint: http://localhost:8000 (optional)
+    replica_set: rs0 (optional)
     name: My database
     password: "Password (stored in %{store})"
     folder: No folder

@@ -46,6 +46,11 @@ pub async fn connect(
         .clone()
         .filter(|p| p.starts_with("mongodb://") || p.starts_with("mongodb+srv://"));
     let user = conn.user.clone();
+    let auth_source = Some(conn.opt("auth_source").trim())
+        .filter(|s| !s.is_empty())
+        .unwrap_or("admin")
+        .to_string();
+    let replica_set = Some(conn.opt("replica_set").trim().to_string()).filter(|s| !s.is_empty());
     let db_name = if conn.database.trim().is_empty() {
         "test".to_string()
     } else {
@@ -56,11 +61,12 @@ pub async fn connect(
             Some(u) => ClientOptions::parse(u).await.map_err(err)?,
             None => {
                 let mut o = ClientOptions::default();
-                o.hosts = vec![ServerAddress::Tcp {
-                    host,
-                    port: Some(port),
-                }];
-                o.direct_connection = Some(true);
+                o.hosts = parse_hosts(&host, port);
+                // A replica set or a seed list is discovered, not dialled directly.
+                if o.hosts.len() == 1 && replica_set.is_none() {
+                    o.direct_connection = Some(true);
+                }
+                o.repl_set_name = replica_set;
                 o
             }
         };
@@ -73,7 +79,7 @@ pub async fn connect(
             let mut c = Credential::default();
             c.username = Some(user);
             c.password = Some(password).filter(|p| !p.is_empty());
-            c.source = Some("admin".into());
+            c.source = Some(auth_source);
             opts.credential = Some(c);
         }
         opts.app_name = Some("Tavolo".into());
@@ -93,6 +99,37 @@ pub async fn connect(
         current: Arc::new(Mutex::new(db_name)),
         shapes: Default::default(),
     }))
+}
+
+/// The form's host field as server addresses: `h1,h2:27018` (hosts without a
+/// port use `default_port`).
+fn parse_hosts(host: &str, default_port: u16) -> Vec<ServerAddress> {
+    let hosts: Vec<ServerAddress> = host
+        .split(',')
+        .map(str::trim)
+        .filter(|h| !h.is_empty())
+        .map(|h| match h.rsplit_once(':') {
+            Some((name, p)) if !name.contains(':') || name.ends_with(']') => {
+                match p.parse::<u16>() {
+                    Ok(p) => (name, p),
+                    Err(_) => (h, default_port),
+                }
+            }
+            _ => (h, default_port),
+        })
+        .map(|(name, port)| ServerAddress::Tcp {
+            host: name.trim_matches(['[', ']']).to_string(),
+            port: Some(port),
+        })
+        .collect();
+    if hosts.is_empty() {
+        vec![ServerAddress::Tcp {
+            host: host.to_string(),
+            port: Some(default_port),
+        }]
+    } else {
+        hosts
+    }
 }
 
 // ---- BSON <-> JSON -------------------------------------------------------
@@ -1431,6 +1468,28 @@ fn placeholder(t: &str) -> &'static str {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn host_lists() {
+        use mongodb::options::ServerAddress::Tcp;
+        let h = super::parse_hosts("db1.example.com, db2.example.com:27018", 27017);
+        assert_eq!(h.len(), 2);
+        assert_eq!(
+            h[0],
+            Tcp {
+                host: "db1.example.com".into(),
+                port: Some(27017)
+            }
+        );
+        assert_eq!(
+            h[1],
+            Tcp {
+                host: "db2.example.com".into(),
+                port: Some(27018)
+            }
+        );
+        assert_eq!(super::parse_hosts("localhost", 1234).len(), 1);
+    }
+
     use mongodb::bson::{Bson, doc};
 
     use crate::drivers::live;
